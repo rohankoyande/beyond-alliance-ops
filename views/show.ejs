@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<p style="margin-bottom: 12px;"><a href="/">&larr; Back to Queue</a></p>
+
+<h1>
+  <%= ticket.ticketCode %> — <%= ticket.client.name %>
+  <span class="badge badge-status" style="font-size: 0.9rem; vertical-align: middle;"><%= ticket.status %></span>
+  <% if (ticket.reopenCount > 0) { %>
+    <span class="badge badge-reopen" style="font-size: 0.85rem; vertical-align: middle;">Reopened x<%= ticket.reopenCount %></span>
+  <% } %>
+</h1>
+
+<div class="grid-2">
+  <!-- Left Column: Details & Audit Log -->
+  <div>
+    <div class="card">
+      <h2>Complaint Details</h2>
+      <p><strong>Client:</strong> <%= ticket.client.name %> (<%= ticket.client.phone %>)</p>
+      <p><strong>Address:</strong> <%= ticket.client.address %></p>
+      <p style="margin-top: 8px;">
+        <strong>System:</strong> <%= ticket.systemLabel %> (<%= ticket.systemType %>)
+        <span class="badge badge-<%= ticket.billingType %>"><%= ticket.billingType %></span>
+      </p>
+      <p><strong>Priority:</strong> <%= ticket.priority %></p>
+      <p><strong>Assigned Tech:</strong> <%= ticket.assignedTech %></p>
+      <hr style="margin: 14px 0; border: none; border-top: 1px solid #e5e7eb;">
+      <p><strong>Issue Description:</strong></p>
+      <p style="margin-top: 4px;"><%= ticket.issueDescription %></p>
+    </div>
+
+    <div class="card">
+      <h2>Activity & Audit Trail</h2>
+      <% ticket.logs.slice().reverse().forEach(log => { %>
+        <div class="log-item">
+          <div><strong><%= log.action %></strong> — <%= log.actor %></div>
+          <div><%= log.note %></div>
+          <div class="log-meta"><%= new Date(log.createdAt).toLocaleString() %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Right Column: Coordinator Actions -->
+  <div>
+    <% if (ticket.status !== 'Closed') { %>
+      <div class="card">
+        <h2>Assign / Update Ticket</h2>
+        <form method="POST" action="/tickets/<%= ticket._id %>/assign">
+          <label for="assignedTech">Assign Technician</label>
+          <select name="assignedTech" id="assignedTech" required>
+            <% ['Unassigned', 'Rahul (AV Tech)', 'Amit (Lighting Tech)', 'Vikram (Curtains & Network)'].forEach(tech => { %>
+              <option value="<%= tech %>" <%= ticket.assignedTech === tech ? 'selected' : '' %>><%= tech %></option>
+            <% }) %>
+          </select>
+
+          <label for="priority">Priority</label>
+          <select name="priority" id="priority">
+            <% ['Low', 'Medium', 'High', 'Urgent'].forEach(p => { %>
+              <option value="<%= p %>" <%= ticket.priority === p ? 'selected' : '' %>><%= p %></option>
+            <% }) %>
+          </select>
+
+          <label for="note">Coordinator Note (optional)</label>
+          <input type="text" name="note" id="note" placeholder="e.g., Visit scheduled for 2 PM">
+
+          <button type="submit" class="btn-primary">Save Assignment</button>
+        </form>
+      </div>
+
+      <div class="card" style="border-color: #16a34a;">
+        <h2>Two-Step Closure (Coordinator Only)</h2>
+        <p style="font-size: 0.88rem; color: #4b5563; margin-bottom: 12px;">
+          Confirm with the client via call or WhatsApp before closing this ticket.
+        </p>
+        <form method="POST" action="/tickets/<%= ticket._id %>/close">
+          <label for="verificationNote">Client Verification Note</label>
+          <textarea name="verificationNote" id="verificationNote" rows="2" required placeholder="e.g., Called client, confirmed issue is resolved."></textarea>
+          <button type="submit" class="btn-success">Confirm & Close Ticket</button>
+        </form>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <h2>Ticket Closed</h2>
+        <p>Closed on: <strong><%= new Date(ticket.closedAt).toLocaleString() %></strong></p>
+        <p style="font-size: 0.88rem; color: #6b7280; margin-top: 8px;">
+          If this same system fails again within 14 days, logging a new complaint will automatically reopen this ticket.
+        </p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

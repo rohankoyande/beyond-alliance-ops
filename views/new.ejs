@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<h1>Log New Service Complaint</h1>
+
+<div class="card" style="max-width: 600px;">
+  <form method="POST" action="/tickets">
+    <label for="clientSelect">Client</label>
+    <select name="clientId" id="clientSelect" required>
+      <option value="">-- Select Client --</option>
+      <% clients.forEach(c => { %>
+        <option value="<%= c._id %>"><%= c.name %> — <%= c.address %></option>
+      <% }) %>
+    </select>
+
+    <label for="systemSelect">Installed System (Coverage auto-detected)</label>
+    <select name="systemIndex" id="systemSelect" required>
+      <option value="">-- Select a client first --</option>
+    </select>
+
+    <label for="priority">Priority</label>
+    <select name="priority" id="priority">
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+      <option value="Urgent">Urgent</option>
+      <option value="Low">Low</option>
+    </select>
+
+    <label for="issueDescription">Issue Description (from WhatsApp / Call)</label>
+    <textarea name="issueDescription" id="issueDescription" rows="4" required placeholder="e.g., Projector HDMI drops signal every 20 mins..."></textarea>
+
+    <button type="submit" class="btn-primary">Submit Complaint</button>
+  </form>
+</div>
+
+<script>
+  const clientsData = <%- JSON.stringify(clients) %>;
+  const clientSelect = document.getElementById('clientSelect');
+  const systemSelect = document.getElementById('systemSelect');
+
+  clientSelect.addEventListener('change', () => {
+    systemSelect.innerHTML = '';
+    const selectedClient = clientsData.find(c => c._id === clientSelect.value);
+
+    if (!selectedClient) {
+      systemSelect.innerHTML = '<option value="">-- Select a client first --</option>';
+      return;
+    }
+
+    selectedClient.systems.forEach((sys, index) => {
+      const opt = document.createElement('option');
+      opt.value = index;
+      opt.textContent = `${sys.label} (${sys.systemType}) — [${sys.contractType}]`;
+      systemSelect.appendChild(opt);
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>

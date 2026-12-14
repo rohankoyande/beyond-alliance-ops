@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<h1>Add New Client</h1>
+
+<div class="card" style="max-width: 600px;">
+  <form method="POST" action="/clients">
+    <h2>Client Details</h2>
+    <label for="name">Client Name</label>
+    <input type="text" name="name" id="name" required placeholder="e.g., Sharma Penthouse">
+
+    <label for="phone">Phone Number</label>
+    <input type="text" name="phone" id="phone" required placeholder="e.g., 9820998877">
+
+    <label for="address">Site Address</label>
+    <input type="text" name="address" id="address" required placeholder="e.g., Worli Sea Face, Mumbai">
+
+    <h2 style="margin-top: 16px;">Installed System</h2>
+    <label for="systemType">System Type</label>
+    <select name="systemType" id="systemType" required>
+      <option value="Lighting">Lighting</option>
+      <option value="Home Theatre">Home Theatre</option>
+      <option value="Audio">Audio</option>
+      <option value="Motorised Curtains">Motorised Curtains</option>
+      <option value="Network">Network</option>
+    </select>
+
+    <label for="label">System Label / Model</label>
+    <input type="text" name="label" id="label" required placeholder="e.g., Somfy Living Room Curtains">
+
+    <label for="contractType">Coverage / Contract Type</label>
+    <select name="contractType" id="contractType" required>
+      <option value="Warranty">Warranty</option>
+      <option value="AMC">AMC</option>
+      <option value="Pay-per-Visit">Pay-per-Visit</option>
+    </select>
+
+    <button type="submit" class="btn-primary">Save Client</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

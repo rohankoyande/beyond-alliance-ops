@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<h1>Technician Active Jobs</h1>
+<p style="color: #6b7280; margin-bottom: 18px; font-size: 0.92rem;">
+  Update visit status below. Technicians mark completed work as <strong>Pending Verification</strong>; only Coordinators can close tickets.
+</p>
+
+<% if (tickets.length === 0) { %>
+  <div class="card">No active jobs right now.</div>
+<% } %>
+
+<% tickets.forEach(ticket => { %>
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+      <div>
+        <strong><%= ticket.ticketCode %></strong> — <%= ticket.client.name %>
+        <span class="badge badge-<%= ticket.billingType %>"><%= ticket.billingType %></span>
+      </div>
+      <span class="badge badge-status"><%= ticket.status %></span>
+    </div>
+
+    <p style="font-size: 0.9rem;"><strong>Address:</strong> <%= ticket.client.address %> | <strong>Phone:</strong> <%= ticket.client.phone %></p>
+    <p style="font-size: 0.9rem;"><strong>System:</strong> <%= ticket.systemLabel %> (<%= ticket.systemType %>)</p>
+    <p style="font-size: 0.9rem; margin: 8px 0 14px;"><strong>Issue:</strong> <%= ticket.issueDescription %></p>
+
+    <form method="POST" action="/tickets/<%= ticket._id %>/tech-update" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 1; min-width: 180px;">
+        <label>Update Status</label>
+        <select name="status" style="margin-bottom: 0;">
+          <% ['In Progress', 'Waiting on Parts', 'Waiting on Approval', 'Pending Verification'].forEach(st => { %>
+            <option value="<%= st %>" <%= ticket.status === st ? 'selected' : '' %>><%= st %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="flex: 2; min-width: 220px;">
+        <label>Visit Note</label>
+        <input type="text" name="visitNote" required placeholder="What did you inspect or fix?" style="margin-bottom: 0;">
+      </div>
+
+      <button type="submit" class="btn-primary">Update Job</button>
+    </form>
+  </div>
+<% }) %>
+
+<%- include('partials/footer') %>

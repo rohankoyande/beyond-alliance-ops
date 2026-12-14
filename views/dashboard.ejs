@@ -1,0 +1,78 @@
+<%- include('partials/header') %>
+
+<h1>Management Overview</h1>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Tickets</div>
+    <div class="kpi-value"><%= stats.total %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Open Tickets</div>
+    <div class="kpi-value"><%= stats.open %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Pending Verification</div>
+    <div class="kpi-value"><%= stats.pendingVerification %></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Reopened (Repeat Issues)</div>
+    <div class="kpi-value" style="color: #dc2626;"><%= stats.reopened %></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Complaints by System Type</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>System Type</th>
+          <th>Ticket Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Object.entries(bySystem).forEach(([system, count]) => { %>
+          <tr>
+            <td><%= system %></td>
+            <td><strong><%= count %></strong></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Attention Required (Reopened / Pending)</h2>
+    <% const flagged = tickets.filter(t => t.reopenCount > 0 || t.status === 'Pending Verification'); %>
+    <% if (flagged.length === 0) { %>
+      <p style="color: #6b7280;">No flagged tickets right now.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Client</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% flagged.forEach(t => { %>
+            <tr>
+              <td><a href="/tickets/<%= t._id %>"><strong><%= t.ticketCode %></strong></a></td>
+              <td><%= t.client.name %></td>
+              <td>
+                <span class="badge badge-status"><%= t.status %></span>
+                <% if (t.reopenCount > 0) { %>
+                  <span class="badge badge-reopen">x<%= t.reopenCount %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
